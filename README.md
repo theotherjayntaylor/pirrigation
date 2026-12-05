@@ -10,6 +10,24 @@ run time, and review watering history.
 - **3D-printed enclosure and mounting parts:** [Printables — Raspberry Pi Watering System](https://www.printables.com/model/1942646-raspberry-pi-watering-system)
 - **Hardware (relay board, ADC, sensors, pump) used in this build:** [Amazon.ca listing](https://www.amazon.ca/dp/B07WS71JC1)
 
+## Features
+
+- Daily automatic watering based on a per-sensor moisture threshold
+- Manual pump run from the dashboard for any sensor, on demand
+- Live moisture readings on a radial gauge, one per sensor
+- Adjustable pump run time and thresholds from the Settings page, no
+  need to touch a config file or restart anything
+- Watering history log
+- Runs entirely on a Raspberry Pi - no cloud account, app, or
+  subscription required
+
+## Screenshots
+
+<!-- Add a photo of the build and a screenshot or two of the dashboard,
+     then reference them here, e.g.:
+     ![Dashboard](docs/images/dashboard.png)
+     ![Enclosure](docs/images/enclosure.jpg) -->
+
 ## How it's organized
 
 ```
