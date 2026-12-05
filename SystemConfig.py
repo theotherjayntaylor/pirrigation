@@ -39,9 +39,9 @@ def getThresholds():
     readConfig()
     sensorPumpCount = getPumpCount()
     thresholdObj = {'sensorthresholds':[]}
-    thresholdConfig = config.items("sensorthresholds")
     for i in range(sensorPumpCount):
-        thresholdObj["sensorthresholds"].append({"property": thresholdConfig[i][0], "value":thresholdConfig[i][1]})
+        sensorId = str(i)
+        thresholdObj["sensorthresholds"].append({"property": sensorId, "value": config.get("sensorthresholds", sensorId)})
 
     return thresholdObj
     
