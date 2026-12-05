@@ -192,6 +192,29 @@ sudo chmod 644 /etc/cron.d/watering-system
 Adjust the time to your setup. Check `/opt/wwwroot/logs/` afterwards to
 confirm it ran and watered as expected.
 
+## Updating the deployed code
+
+Once step 6 hands `/opt/wwwroot` over to the `irrigation` account, your own
+login user no longer has any access to it - so `git pull` has to run as
+`irrigation` too:
+
+```powershell
+sudo -u irrigation git -C /opt/wwwroot pull
+sudo systemctl restart watering-system
+```
+
+If a change touches the frontend, you'll need to rebuild it, which means
+temporarily reclaiming ownership the same way step 2 did:
+
+```powershell
+sudo chown -R $(whoami):$(whoami) /opt/wwwroot/frontend
+cd /opt/wwwroot/frontend && npm run buildprod && cd ..
+sudo chown -R irrigation:irrigation /opt/wwwroot/frontend
+sudo chmod -R u=rwX,g=rX,o= /opt/wwwroot/frontend
+sudo chmod o+x /opt/wwwroot/frontend /opt/wwwroot/frontend/src /opt/wwwroot/frontend/src/assets
+sudo chmod -R o+rX /opt/wwwroot/frontend/dist /opt/wwwroot/frontend/src/assets/static
+```
+
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE).
