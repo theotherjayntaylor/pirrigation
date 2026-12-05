@@ -6,7 +6,7 @@ import Logger as logs
 
 import time
 
-adc = Adafruit_ADS1x15.ADS1115()
+adc = Adafruit_ADS1x15.ADS1115(busnum=1)
 GAIN = 1
 
 def setup():
