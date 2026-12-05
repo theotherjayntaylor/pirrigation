@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "build": "cross-env NODE_ENV=development tsc && cross-env NODE_ENV=development vite build --mode development",
-    "buildprod": "cross-env NODE_ENV=production tsc && cross-env NODE_ENV=production vite build --mode production",
+    "build": "tsr generate && cross-env NODE_ENV=development tsc && cross-env NODE_ENV=development vite build --mode development",
+    "buildprod": "tsr generate && cross-env NODE_ENV=production tsc && cross-env NODE_ENV=production vite build --mode production",
     "dev": "vite",
     "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint": "eslint",
