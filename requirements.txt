@@ -1,0 +1,4 @@
+Flask
+gunicorn
+RPi.GPIO
+Adafruit_ADS1x15
