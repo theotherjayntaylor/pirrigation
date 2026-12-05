@@ -47,9 +47,24 @@ the pieces are:
 
 ```powershell
 sudo apt update
-sudo apt install -y python3 python3-venv python3-pip nginx git
+sudo apt install -y python3 python3-venv python3-pip nodejs npm nginx git
 sudo raspi-config nonint do_i2c 0   # enable I2C for the ADS1115 ADC
 sudo reboot
+```
+
+The frontend build needs Node 18+ (Vite 5's requirement). Check what the
+apt package gave you:
+
+```powershell
+node --version
+```
+
+If it's older than 18, Debian's repo package is too old - install a current
+LTS from NodeSource instead:
+
+```powershell
+curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+sudo apt install -y nodejs
 ```
 
 ### 2. Get the code and wire up hardware
