@@ -130,14 +130,16 @@ nginx (running as `www-data`) still needs to read the two directories it
 serves directly, so open just those back up:
 
 ```powershell
-sudo chmod o+x /opt/wwwroot /opt/wwwroot/frontend
+sudo chmod o+x /opt/wwwroot /opt/wwwroot/frontend /opt/wwwroot/frontend/src /opt/wwwroot/frontend/src/assets
 sudo chmod -R o+rX /opt/wwwroot/frontend/dist /opt/wwwroot/frontend/src/assets/static
 ```
 
-The `o+x` (no `o+r`) on `/opt/wwwroot` and `/opt/wwwroot/frontend` lets
-`www-data` traverse into those two known subpaths without being able to list
-or read anything else in the project (`settings.ini`, the Python source,
-etc.).
+nginx has to traverse every directory on the way to the files it serves, not
+just the last one - that's why `frontend/src` and `frontend/src/assets` need
+`o+x` too, even though their own contents (other than `static/`) stay
+unreadable. The `o+x` (no `o+r`) on those parent directories lets `www-data`
+pass through them without being able to list or read anything else in the
+project (`settings.ini`, the Python source, etc.).
 
 ### 7. gunicorn
 
