@@ -214,7 +214,15 @@ confirm it ran and watered as expected.
 
 Since step 5 put your login user in the `irrigation` group, and step 6 gave
 that group read/write access with setgid directories to keep it that way,
-updating doesn't need any ownership changes at all:
+updating doesn't need any ownership changes at all. Git itself still
+refuses to touch a repository it doesn't own unless told to trust it - a
+one-time, per-user exception:
+
+```powershell
+git config --global --add safe.directory /opt/wwwroot
+```
+
+Then, each time you update:
 
 ```powershell
 git -C /opt/wwwroot pull
