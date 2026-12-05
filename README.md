@@ -54,8 +54,14 @@ sudo reboot
 
 ### 2. Get the code and wire up hardware
 
+`/opt` is owned by `root`, so cloning directly into it needs `sudo` - which
+leaves the clone owned by `root`. Reclaim it for your own user so the next
+few steps (venv, npm build) aren't blocked by permissions; it all gets handed
+to the dedicated service account later in step 6 anyway.
+
 ```powershell
-git clone <this-repo-url> /opt/wwwroot
+sudo git clone <this-repo-url> /opt/wwwroot
+sudo chown -R $(whoami):$(whoami) /opt/wwwroot
 cd /opt/wwwroot
 cp settings.ini.example settings.ini
 nano settings.ini   # set your GPIO pin numbers, thresholds, pump count
