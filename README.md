@@ -116,7 +116,13 @@ minimal system account scoped to just this:
 ```powershell
 sudo useradd --system --no-create-home --home /opt/wwwroot --shell /usr/sbin/nologin irrigation
 sudo usermod -aG gpio,i2c irrigation
+sudo usermod -aG irrigation $(whoami)
 ```
+
+That last line puts your own login user in the `irrigation` group, so you
+can `git pull` and rebuild the frontend later without any ownership
+juggling. It won't take effect in your *current* shell - log out and back
+in (or run `newgrp irrigation`) before step 9.
 
 ### 6. Ownership and permissions on `/opt/wwwroot`
 
@@ -126,9 +132,21 @@ Flask app, so `logs/` has to exist beforehand - create it first:
 ```powershell
 sudo -u irrigation mkdir -p /opt/wwwroot/logs
 sudo chown -R irrigation:irrigation /opt/wwwroot
-sudo chmod -R u=rwX,g=rX,o= /opt/wwwroot
+sudo chmod -R u=rwX,g=rwX,o= /opt/wwwroot
+sudo find /opt/wwwroot -type d -exec chmod g+s {} +
 sudo chmod 600 /opt/wwwroot/settings.ini
 ```
+
+Group gets read/write/traverse (`g=rwX`), not just read - that's what lets
+the `irrigation` group (which now includes you) git-pull and rebuild
+directly. `g+s` (setgid) on every directory makes new files created inside
+- by a future `git pull`, `npm install`, etc. - automatically keep the
+`irrigation` group instead of defaulting to your own, so this doesn't have
+to be redone after every update. `settings.ini` stays locked to the
+`irrigation` *owner* only (not even group-readable) since it's runtime
+state normally only touched through the web UI - use
+`sudo -u irrigation nano /opt/wwwroot/settings.ini` if you need to hand-edit
+it.
 
 nginx (running as `www-data`) still needs to read the two directories it
 serves directly, so open just those back up:
@@ -194,27 +212,24 @@ confirm it ran and watered as expected.
 
 ## Updating the deployed code
 
-Once step 6 hands `/opt/wwwroot` over to the `irrigation` account, your own
-login user no longer has any access to it. Reclaim the *whole* tree (not
-just part of it - doing this partially is what leaves some files owned by
-you and others by `irrigation`, which then makes `git pull` itself fail
-with a bogus "local changes would be overwritten" error), pull and rebuild
-as yourself, then hand everything back in one pass:
+Since step 5 put your login user in the `irrigation` group, and step 6 gave
+that group read/write access with setgid directories to keep it that way,
+updating doesn't need any ownership changes at all:
 
 ```powershell
-sudo chown -R $(whoami):$(whoami) /opt/wwwroot
 git -C /opt/wwwroot pull
 cd /opt/wwwroot/frontend && npm run buildprod && cd ..
-sudo chown -R irrigation:irrigation /opt/wwwroot
-sudo chmod -R u=rwX,g=rX,o= /opt/wwwroot
-sudo chmod 600 /opt/wwwroot/settings.ini
-sudo chmod o+x /opt/wwwroot /opt/wwwroot/frontend /opt/wwwroot/frontend/src /opt/wwwroot/frontend/src/assets
-sudo chmod -R o+rX /opt/wwwroot/frontend/dist /opt/wwwroot/frontend/src/assets/static
 sudo systemctl restart watering-system
 ```
 
-Skip the `npm run buildprod` step if the change didn't touch `frontend/` -
-there's no harm running it regardless, but it's unnecessary.
+Skip the `npm run buildprod` step if the change didn't touch `frontend/`.
+Skip the restart if it didn't touch the Python API - it's harmless either
+way.
+
+If `git pull` or the build ever fails with a permission error anyway (for
+example, if you'd set this up before the group-based permissions existed),
+the group membership or setgid bits have likely drifted - re-run the
+relevant commands from step 5 and step 6 to put them back.
 
 ## License
 
