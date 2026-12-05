@@ -23,10 +23,10 @@ run time, and review watering history.
 
 ## Screenshots
 
-<!-- Add a photo of the build and a screenshot or two of the dashboard,
-     then reference them here, e.g.:
-     ![Dashboard](docs/images/dashboard.png)
-     ![Enclosure](docs/images/enclosure.jpg) -->
+| | |
+|---|---|
+| ![Dashboard](docs/images/Dashboard.png) | ![Settings](docs/images/Dashboard_Settings.png) |
+| ![Enclosure](docs/images/Case.jpg) | ![Inside the enclosure](docs/images/Open_Case.jpg) |
 
 ## How it's organized
 
