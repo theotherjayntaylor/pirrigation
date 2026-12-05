@@ -120,7 +120,11 @@ sudo usermod -aG gpio,i2c irrigation
 
 ### 6. Ownership and permissions on `/opt/wwwroot`
 
+gunicorn opens its own access/error log files before it ever imports the
+Flask app, so `logs/` has to exist beforehand - create it first:
+
 ```powershell
+sudo -u irrigation mkdir -p /opt/wwwroot/logs
 sudo chown -R irrigation:irrigation /opt/wwwroot
 sudo chmod -R u=rwX,g=rX,o= /opt/wwwroot
 sudo chmod 600 /opt/wwwroot/settings.ini
