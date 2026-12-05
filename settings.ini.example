@@ -1,0 +1,52 @@
+; Template for settings.ini.
+;
+; settings.ini is the live, runtime-mutable config read and rewritten by
+; SystemConfig.py (both the Flask API and the DoWatering.py cron job read
+; it, and the web UI's Settings page rewrites it). It is intentionally
+; .gitignore'd, since the app overwrites it as settings are changed, so
+; copy this file to settings.ini and edit the values for your hardware:
+;
+;   cp settings.ini.example settings.ini
+;
+; NOTE: configparser only recognizes a full line starting with ";" or "#"
+; as a comment. Do not put a comment after a value on the same line -
+; it will be read as part of the value instead of being stripped.
+
+; GPIO pin number (physical board numbering, GPIO.BOARD) that drives each
+; pump's relay. There must be one pumpN entry here for every sensor/pump
+; pair declared below by "sensorpumppairs".
+[pins]
+pump0 = 16
+pump1 = 18
+pump2 = 22
+pump3 = 24
+
+; Moisture threshold for each sensor, read from the ADC (Adafruit_ADS1x15),
+; above which that sensor's pump is run during the daily watering routine.
+; Higher raw ADC reading = drier soil, so a sensor only waters once its
+; reading climbs to or past its threshold here. Keys are plain sensor
+; indices ("0", "1", ...), not "sensor0" - they're looked up by name, so
+; they don't need to be in order, but every index up to
+; (sensorpumppairs - 1) must have an entry.
+[sensorthresholds]
+0 = 20000
+1 = 22000
+2 = 22000
+3 = 15000
+
+; General settings.
+[settings]
+; How many seconds to run a pump for, both in the daily auto-run and the
+; default for a manual run triggered from the web UI.
+pumpruntime = 5
+; How many sensor/pump pairs this installation has. Must match the
+; number of entries in [pins] and [sensorthresholds] above.
+sensorpumppairs = 4
+
+; Optional human-readable label for each sensor, shown in the web UI
+; instead of "Sensor N". Leave a value blank to fall back to that default.
+[sensoralias]
+0 = Bottom Pot
+1 = Top Pot
+2 =
+3 =
