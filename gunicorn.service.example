@@ -1,0 +1,22 @@
+# Example systemd unit that keeps the gunicorn-served API running and
+# restarts it on crash or reboot. Pairs with gunicorn.conf.py.
+#
+# Install:
+#   sudo cp gunicorn.service.example /etc/systemd/system/watering-system.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now watering-system
+#
+# Edit WorkingDirectory/ExecStart below to match where you deployed this
+# project and whether you're using a virtualenv.
+
+[Unit]
+Description=Irrigation system API (gunicorn)
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/wwwroot
+ExecStart=/opt/wwwroot/venv/bin/gunicorn --config gunicorn.conf.py irrigationSite:app
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -46,6 +46,7 @@ def getThresholds():
     return thresholdObj
     
 def saveSection(section, fields):
+    readConfig()
     config[section] = fields
     writeConfigFile()
     return fields

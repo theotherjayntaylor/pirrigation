@@ -1,0 +1,38 @@
+# Example nginx reverse-proxy config for the irrigation system.
+#
+# Serves the built frontend (frontend/dist) as static files, serves the
+# raw static assets referenced directly by index.html (favicon, logo
+# SVGs, style.css) from frontend/src/assets/static, and proxies /api/*
+# to gunicorn (see gunicorn.conf.py, which binds 127.0.0.1:8000).
+#
+# Install:
+#   sudo cp nginx.conf.example /etc/nginx/sites-available/watering-system
+#   sudo ln -s /etc/nginx/sites-available/watering-system /etc/nginx/sites-enabled/
+#   sudo rm -f /etc/nginx/sites-enabled/default
+#   sudo nginx -t && sudo systemctl reload nginx
+#
+# Edit the app_folder path below to match where you deployed this project.
+
+server {
+    listen 80 default_server;
+    server_name _;
+
+    root /opt/wwwroot/frontend/dist;
+    index index.html;
+
+    location /assets/static/ {
+        alias /opt/wwwroot/frontend/src/assets/static/;
+    }
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

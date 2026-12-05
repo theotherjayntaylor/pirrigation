@@ -1,5 +1,5 @@
 {
-  "name": "citr-v9-projects",
+  "name": "watering-system-frontend",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
@@ -12,9 +12,9 @@
   },
   "keywords": [],
   "type": "module",
-  "author": "Brian Holt",
+  "author": "",
   "license": "Apache-2.0",
-  "description": "The Complete Intro to React v9, as taught by Brian Holt for Frontend Masters",
+  "description": "React/TypeScript dashboard for monitoring and controlling a Raspberry Pi irrigation system.",
   "devDependencies": {
     "@tanstack/eslint-plugin-query": "^5.59.7",
     "@tanstack/react-query-devtools": "^5.59.13",
