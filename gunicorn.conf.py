@@ -23,6 +23,11 @@ timeout = 30
 
 user = run_user
 group = run_group
+# Without this, dropping privilege to run_user/run_group only sets that
+# primary group - the worker loses the "gpio"/"i2c" supplementary groups
+# needed to open /dev/gpiomem and /dev/i2c-1, even though the account is
+# a member of both.
+initgroups = True
 
 accesslog = f"{app_folder}/logs/gunicorn-access.log"
 errorlog = f"{app_folder}/logs/gunicorn-error.log"
