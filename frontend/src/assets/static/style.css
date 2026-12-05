@@ -1,0 +1,233 @@
+body {
+  background-color: #444444;
+  font-family: Arial, sans-serif;
+}
+
+a {
+  text-decoration: dotted;
+  color: #00d0ff;
+}
+
+a:hover {
+  color: #b9ffcb;
+}
+
+h1 {
+  text-align: center;
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3 {
+  font-size: 1.2rem;
+}
+
+button {
+  background: #cdd1dc;
+  border: 2px #cdd1dc;
+  border-radius: 3px;
+  color: #2c2c2c;
+  height: 32px;
+  padding: 0 20px;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+.index-container,
+.settings-container,
+.logs-container {
+  display: flex;
+  justify-content: center;
+  color: #bcffee;
+}
+
+.header-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  border-bottom: solid 1px #fff;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+}
+
+.header-logo h1 {
+  padding-top: 6px;
+  color: #00d0ff;
+}
+
+.logo {
+  display: flex;
+  margin: 0 6px 0 12px;
+  height: 60px;
+  content: url("/assets/static/irrigation_logo.svg");
+  filter: invert(70%) sepia(87%) saturate(3375%) hue-rotate(151deg)
+    brightness(103%) contrast(104%);
+}
+
+.logo:hover {
+  filter: invert(95%) sepia(60%) saturate(439%) hue-rotate(57deg)
+    brightness(103%) contrast(104%);
+}
+
+.header-nav {
+  display: flex;
+}
+
+.header-settings,
+.header-logs {
+  display: flex;
+  margin-right: 12px;
+  height: 32px;
+  filter: invert(70%) sepia(87%) saturate(3375%) hue-rotate(151deg)
+    brightness(103%) contrast(104%);
+}
+
+.header-settings:hover,
+.header-logs:hover,
+.header-nav a.active .header-logs,
+.header-nav a.active .header-settings {
+  filter: invert(95%) sepia(60%) saturate(439%) hue-rotate(57deg)
+    brightness(103%) contrast(104%);
+}
+
+.header-settings {
+  content: url("/assets/static/settings.svg");
+}
+
+.header-logs {
+  content: url("/assets/static/logs.svg");
+}
+
+.gauge-container {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+}
+
+.sensor-gauge {
+  text-align: center;
+  width: 300px;
+  border: solid 1px #fff;
+  border-radius: 6px;
+  margin: 6px;
+  padding: 12px 0;
+}
+
+.settings-container .subcontainer {
+  width: 20rem;
+}
+
+.logs-container .subcontainer {
+  width: 90%;
+}
+
+.log-line {
+  margin: 0;
+  padding: 0.3rem 1.6rem;
+}
+
+.log-line-odd {
+  background-color: #a1a1a1;
+}
+
+.settings-list-container,
+.logs-list-container {
+  padding: 0.8rem;
+  border: solid 1px white;
+  border-radius: 1rem;
+  margin: 1rem 0;
+}
+
+.logs-list-container {
+  background-color: #919191;
+  color: #000;
+  padding: 1rem 0;
+}
+
+.settings-list-container h3 {
+  border-bottom: solid 1px;
+  display: flex;
+  padding: 0.2rem 0 0.8rem 0;
+  margin: 0 0 0.8rem 0;
+}
+
+.settings-table {
+  display: flex;
+  flex-flow: column nowrap;
+}
+
+.settings-row {
+  display: flex;
+}
+
+.settings-cell {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding: 0.2rem 0.8rem;
+}
+
+.settings-cell.settings-label {
+  justify-content: right;
+}
+
+.settings-cell.settings-value {
+  justify-content: left;
+}
+
+.settings-container input {
+  width: 4rem;
+}
+
+.settings-save {
+  display: flex;
+  justify-content: center;
+  padding: 0.8rem 0 0 0;
+}
+
+.settings-save button {
+  padding: 0 5rem;
+}
+
+.footer {
+  text-align: center;
+}
+
+.footer ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+@media only screen and (max-width: 600px) {
+  .sensor-gauge {
+    width: 100%;
+  }
+  h2 {
+    font-size: 1.2rem;
+  }
+  .settings-container .subcontainer {
+    width: 100%;
+  }
+  div,
+  .settings-container input,
+  button {
+    font-size: 1.2rem;
+  }
+  h2,
+  h3 {
+    font-size: 2rem;
+  }
+  .settings-container input {
+    width: 6rem;
+  }
+}
