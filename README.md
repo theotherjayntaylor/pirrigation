@@ -36,10 +36,12 @@ Full standalone step-by-step setup and cron instructions are below. In short,
 the pieces are:
 
 1. Python API server (`irrigationSite.py`), run under **gunicorn**
-   (`gunicorn.conf.py`), bound to `127.0.0.1:8000`.
+   (`gunicorn.conf.py`), bound to `127.0.0.1:8000`, as a dedicated
+   low-privilege service account.
 2. **nginx** in front of it, serving the built frontend as static files and
    reverse-proxying `/api/*` to gunicorn (`nginx.conf.example`).
-3. A **cron job** running `scripts/DoWatering.py` once a day.
+3. A **cron job** running `scripts/DoWatering.py` once a day, as that same
+   service account.
 
 ### 1. Prerequisites on the Pi
 
@@ -84,12 +86,44 @@ cd ..
 
 This produces `frontend/dist`, which nginx serves as static files.
 
-### 5. gunicorn
+### 5. Create a dedicated service account
 
-Edit the placeholders at the top of `gunicorn.conf.py` (`app_folder`,
-`run_user`, `run_group`) to match your deployment path and the system user
-nginx/gunicorn should run as, then install it as a systemd service so it
-survives reboots and restarts on crash:
+Gunicorn and the cron job both need to reach GPIO and the ADS1115 over I2C.
+Rather than running them as `www-data` or as your login user, create a
+minimal system account scoped to just this:
+
+```powershell
+sudo useradd --system --no-create-home --home /opt/wwwroot --shell /usr/sbin/nologin irrigation
+sudo usermod -aG gpio,i2c irrigation
+```
+
+### 6. Ownership and permissions on `/opt/wwwroot`
+
+```powershell
+sudo chown -R irrigation:irrigation /opt/wwwroot
+sudo chmod -R u=rwX,g=rX,o= /opt/wwwroot
+sudo chmod 600 /opt/wwwroot/settings.ini
+```
+
+nginx (running as `www-data`) still needs to read the two directories it
+serves directly, so open just those back up:
+
+```powershell
+sudo chmod o+x /opt/wwwroot /opt/wwwroot/frontend
+sudo chmod -R o+rX /opt/wwwroot/frontend/dist /opt/wwwroot/frontend/src/assets/static
+```
+
+The `o+x` (no `o+r`) on `/opt/wwwroot` and `/opt/wwwroot/frontend` lets
+`www-data` traverse into those two known subpaths without being able to list
+or read anything else in the project (`settings.ini`, the Python source,
+etc.).
+
+### 7. gunicorn
+
+`gunicorn.conf.py`'s `run_user`/`run_group` already point at the `irrigation`
+account created above — just confirm `app_folder` matches your deployment
+path, then install it as a systemd service so it survives reboots and
+restarts on crash:
 
 ```powershell
 sudo cp gunicorn.service.example /etc/systemd/system/watering-system.service
@@ -99,7 +133,7 @@ sudo systemctl enable --now watering-system
 sudo systemctl status watering-system
 ```
 
-### 6. nginx
+### 8. nginx
 
 ```powershell
 sudo cp nginx.conf.example /etc/nginx/sites-available/watering-system
@@ -113,23 +147,23 @@ sudo systemctl reload nginx
 Visit `http://<pi-ip>/` — you should see the dashboard, and it should be able
 to read sensors and settings through `/api/*`.
 
-### 7. Cron job
+### 9. Cron job
 
-Run the daily watering check once a day with cron, using the venv's own
-Python interpreter and absolute paths:
+Run the daily watering check once a day, as the `irrigation` account created
+above (not your login user) — otherwise the cron run and gunicorn end up
+with different owners fighting over `settings.ini` and the log files. A
+drop-in file under `/etc/cron.d/` lets you set the user directly, rather than
+using a personal crontab:
 
 ```powershell
-crontab -e
+sudo tee /etc/cron.d/watering-system <<'EOF'
+0 7 * * * irrigation /opt/wwwroot/venv/bin/python /opt/wwwroot/scripts/DoWatering.py >> /opt/wwwroot/logs/cron.log 2>&1
+EOF
+sudo chmod 644 /etc/cron.d/watering-system
 ```
 
-Add a line like (adjust the time and paths to match your setup):
-
-```
-0 7 * * * /opt/wwwroot/venv/bin/python /opt/wwwroot/scripts/DoWatering.py >> /opt/wwwroot/logs/cron.log 2>&1
-```
-
-Check `/opt/wwwroot/logs/` afterwards to confirm it ran and watered as
-expected.
+Adjust the time to your setup. Check `/opt/wwwroot/logs/` afterwards to
+confirm it ran and watered as expected.
 
 ## License
 

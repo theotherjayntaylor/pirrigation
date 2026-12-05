@@ -6,8 +6,11 @@ Run with:
 
 # --- placeholders: edit these for your deployment ---
 app_folder = "/opt/wwwroot"
-run_user = "www-data"
-run_group = "www-data"
+# A dedicated system account (not www-data) that also belongs to the
+# "gpio" and "i2c" groups, so it can reach the GPIO pins and the
+# ADS1115 ADC without running as root. See README.md for setup.
+run_user = "irrigation"
+run_group = "irrigation"
 
 chdir = app_folder
 bind = "127.0.0.1:8000"
