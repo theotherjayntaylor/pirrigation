@@ -7,8 +7,12 @@ export default function Gauge({ threshold, value }: MoistureStat) {
   const adjustedThreshold = threshold / denominator;
   const maxValue = adjustedThreshold * 1.2;
   const minValue = adjustedThreshold - (maxValue - adjustedThreshold);
-  const warning = Math.floor(adjustedThreshold / 30); // this is a magic number
-  const error = Math.floor(adjustedThreshold / 12); // this is a magic number
+  // Fixed proportions of adjustedThreshold (not rounded to an integer -
+  // Math.floor() here used to make warning/error collapse to the same
+  // value, or to 0, once the threshold was small enough, which produced
+  // duplicate subArc boundaries react-gauge-component rejects).
+  const warning = adjustedThreshold / 30;
+  const error = adjustedThreshold / 12;
   const gradiants = [
     adjustedThreshold - error,
     adjustedThreshold - warning,
