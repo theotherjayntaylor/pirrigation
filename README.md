@@ -195,25 +195,26 @@ confirm it ran and watered as expected.
 ## Updating the deployed code
 
 Once step 6 hands `/opt/wwwroot` over to the `irrigation` account, your own
-login user no longer has any access to it - so `git pull` has to run as
-`irrigation` too:
+login user no longer has any access to it. Reclaim the *whole* tree (not
+just part of it - doing this partially is what leaves some files owned by
+you and others by `irrigation`, which then makes `git pull` itself fail
+with a bogus "local changes would be overwritten" error), pull and rebuild
+as yourself, then hand everything back in one pass:
 
 ```powershell
-sudo -u irrigation git -C /opt/wwwroot pull
+sudo chown -R $(whoami):$(whoami) /opt/wwwroot
+git -C /opt/wwwroot pull
+cd /opt/wwwroot/frontend && npm run buildprod && cd ..
+sudo chown -R irrigation:irrigation /opt/wwwroot
+sudo chmod -R u=rwX,g=rX,o= /opt/wwwroot
+sudo chmod 600 /opt/wwwroot/settings.ini
+sudo chmod o+x /opt/wwwroot /opt/wwwroot/frontend /opt/wwwroot/frontend/src /opt/wwwroot/frontend/src/assets
+sudo chmod -R o+rX /opt/wwwroot/frontend/dist /opt/wwwroot/frontend/src/assets/static
 sudo systemctl restart watering-system
 ```
 
-If a change touches the frontend, you'll need to rebuild it, which means
-temporarily reclaiming ownership the same way step 2 did:
-
-```powershell
-sudo chown -R $(whoami):$(whoami) /opt/wwwroot/frontend
-cd /opt/wwwroot/frontend && npm run buildprod && cd ..
-sudo chown -R irrigation:irrigation /opt/wwwroot/frontend
-sudo chmod -R u=rwX,g=rX,o= /opt/wwwroot/frontend
-sudo chmod o+x /opt/wwwroot/frontend /opt/wwwroot/frontend/src /opt/wwwroot/frontend/src/assets
-sudo chmod -R o+rX /opt/wwwroot/frontend/dist /opt/wwwroot/frontend/src/assets/static
-```
+Skip the `npm run buildprod` step if the change didn't touch `frontend/` -
+there's no harm running it regardless, but it's unnecessary.
 
 ## License
 
