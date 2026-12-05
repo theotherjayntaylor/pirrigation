@@ -4,6 +4,7 @@ import postSettings from "./api/postSettings";
 import { ToastContainer, toast, Bounce } from "react-toastify";
 import { ReactElement } from "react";
 import {
+  ApiResult,
   SettingsInputObject,
   Setting,
   SettingsGroup,
@@ -56,7 +57,7 @@ export default function SettingsForm(
   };
 
   const { mutate, isPending } = useMutation({
-    mutationFn: function (formElement: HTMLFormElement): Promise<{}> {
+    mutationFn: function (formElement: HTMLFormElement): Promise<ApiResult> {
       const formData = new FormData(formElement);
       const settings: Setting[] =
         data?.settings.map((setting) => ({

@@ -40,3 +40,8 @@ export interface PumpRunProperties {
 export interface DailyRunLog {
   logs: Array<string>;
 }
+
+export interface ApiResult {
+  result: string;
+  message?: string;
+}

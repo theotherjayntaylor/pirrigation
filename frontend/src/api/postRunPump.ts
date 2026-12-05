@@ -1,8 +1,8 @@
-import { PumpRunProperties } from "../interfaces";
+import { ApiResult, PumpRunProperties } from "../interfaces";
 
 export default async function postRunPump(
   runProps: PumpRunProperties
-): Promise<{}> {
+): Promise<ApiResult> {
   const response: Response = await fetch("/api/run", {
     method: "POST",
     headers: {

@@ -1,11 +1,6 @@
 import GaugeComponent from "react-gauge-component";
 import { MoistureStat } from "./interfaces";
 
-type MS = {
-  sensorId: string;
-  children: string;
-};
-
 export default function Gauge({ threshold, value }: MoistureStat) {
   const denominator = 100;
   const adjustedValue = value / denominator;

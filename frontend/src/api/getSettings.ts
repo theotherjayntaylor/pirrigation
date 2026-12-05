@@ -1,4 +1,4 @@
-import { Setting, SettingsGroup } from "../interfaces";
+import { SettingsGroup } from "../interfaces";
 
 export default async function getSettings(
   sectionTitle: string
