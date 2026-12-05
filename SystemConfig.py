@@ -4,6 +4,10 @@ import os
 configFileLocation = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'settings.ini')
 config = configparser.RawConfigParser()
 
+def sectionExists(section):
+    readConfig()
+    return config.has_section(section)
+
 def getSettings(section):
     readConfig()
     outJson = {"section": section}

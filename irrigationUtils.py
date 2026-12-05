@@ -73,6 +73,12 @@ def cleanup():
         GPIO.output(pin, GPIO.HIGH)
     GPIO.cleanup()
 
+def getPumpCount():
+    return SystemConfig.getPumpCount()
+
+def settingsSectionExists(section):
+    return SystemConfig.sectionExists(section)
+
 def getSettingJson(section):
     return SystemConfig.getSettings(section)
 
