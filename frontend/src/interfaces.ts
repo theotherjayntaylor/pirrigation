@@ -1,5 +1,5 @@
 export interface MoistureStats {
-  sensors: [MoistureStat];
+  sensors: MoistureStat[];
 }
 
 export interface MoistureStat {
@@ -23,7 +23,7 @@ export interface SettingsInputObject extends SettingsBaseObject {
 
 export interface SettingsGroup {
   section: string;
-  settings: [Setting];
+  settings: Setting[];
 }
 
 export interface ToastResponse {

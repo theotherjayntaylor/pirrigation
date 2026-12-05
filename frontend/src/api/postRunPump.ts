@@ -3,9 +3,6 @@ import { PumpRunProperties } from "../interfaces";
 export default async function postRunPump(
   runProps: PumpRunProperties
 ): Promise<{}> {
-  const formData = new FormData();
-  formData.append("pumpid", String(runProps.pumpid));
-  formData.append("time", String(runProps.time));
   const response: Response = await fetch("/api/run", {
     method: "POST",
     headers: {

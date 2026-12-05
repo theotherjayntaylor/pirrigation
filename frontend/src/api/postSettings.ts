@@ -1,7 +1,7 @@
-import { SettingsInputObject } from "../interfaces";
+import { SettingsGroup } from "../interfaces";
 
 export default async function postSettings(
-  settings: SettingsInputObject
+  settings: SettingsGroup
 ): Promise<{}> {
   const response: Response = await fetch("/api/settings", {
     method: "POST",

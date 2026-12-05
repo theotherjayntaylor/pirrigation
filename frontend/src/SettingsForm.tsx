@@ -6,6 +6,7 @@ import { ReactElement } from "react";
 import {
   SettingsInputObject,
   Setting,
+  SettingsGroup,
   ToastResponse,
   SettingsBaseObject,
 } from "./interfaces";
@@ -15,7 +16,9 @@ function SettingsInput({
   setting,
 }: SettingsInputObject): ReactElement {
   const prefix: string =
-    section === "sensorthresholds" || "sensoralias" ? "Sensor" : "";
+    section === "sensorthresholds" || section === "sensoralias"
+      ? "Sensor"
+      : "";
   const elementId: string = `${section}-${setting.property}`;
   return (
     <div className="settings-row">
@@ -55,11 +58,13 @@ export default function SettingsForm(
   const { mutate, isPending } = useMutation({
     mutationFn: function (formElement: HTMLFormElement): Promise<{}> {
       const formData = new FormData(formElement);
-      data?.settings.map((setting: Setting) => {
-        setting.value = formData.get(setting.property)?.toString()!;
-      });
-      const settingsPost: Function = postSettings;
-      return toast.promise(settingsPost(data), toastResponse);
+      const settings: Setting[] =
+        data?.settings.map((setting) => ({
+          property: setting.property,
+          value: formData.get(setting.property)?.toString() ?? setting.value,
+        })) ?? [];
+      const settingsPost: SettingsGroup = { section, settings };
+      return toast.promise(postSettings(settingsPost), toastResponse);
     },
   });
 
